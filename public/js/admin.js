@@ -273,7 +273,7 @@ function renderLeadsTable() {
     const cleanPhone = (lead.phone || '').replace(/[^\d]/g, '');
 
     // Formatted WhatsApp reply message
-    const replyMsg = `Hello ${lead.name}, Thank you for inquiring with Piyush Tours & Travels Mumbai for your cab to ${lead.drop}. We have ${lead.carName} available for ${lead.date}. Total estimated fare is ₹${lead.estimatedFare}. Shall we confirm your cab?`;
+    const replyMsg = `Hello ${lead.name}, Thank you for inquiring with Piyush Tours for your cab to ${lead.drop}. We have ${lead.carName} available for ${lead.date}. Total estimated fare is ₹${lead.estimatedFare}. Shall we confirm your cab?`;
     const waReplyUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(replyMsg)}`;
 
     tr.innerHTML = `
@@ -491,12 +491,11 @@ window.handleAddCarSubmit = async function(e) {
     return;
   }
 
-  // Pick appropriate SVG graphic based on category
-  let defaultSvg = 'images/dzire.svg';
-  if (category === 'Hatchback') defaultSvg = 'images/swift.svg';
-  if (category === 'SUV') defaultSvg = 'images/ertiga.svg';
-  if (category === 'Innova Crysta') defaultSvg = 'images/innova.svg';
-  if (category === 'Traveller') defaultSvg = 'images/traveller.svg';
+  // Pick appropriate graphic based on category
+  let defaultSvg = 'images/dzire.jpg';
+  if (category === 'Hatchback') defaultSvg = 'images/swift.jpg';
+  if (category === 'SUV') defaultSvg = 'images/ertiga.jpg';
+  if (category === 'Innova Crysta') defaultSvg = 'images/innova.jpg';
 
   const newCar = {
     id: 'car-' + Date.now().toString().slice(-5),
@@ -724,10 +723,10 @@ function renderSettingsForm() {
     if (el) el.value = val !== undefined ? val : '';
   };
 
-  setValue('setting-business-name', s.businessName || 'Piyush tours and travels');
-  setValue('setting-phone', s.phone || '+91 97691 32932');
-  setValue('setting-whatsapp', s.whatsapp || '919769132932');
-  setValue('setting-email', s.email || 'booking@piyushtoursandtravels.com');
+  setValue('setting-business-name', s.businessName || 'Piyush Tours');
+  setValue('setting-phone', s.phone || '+91 97738 90924');
+  setValue('setting-whatsapp', s.whatsapp || '919773890924');
+  setValue('setting-email', s.email || 'piyushtourz@gmail.com');
   setValue('setting-address', s.address || 'Andheri East, Mumbai');
   setValue('setting-driver-allowance', s.driverAllowancePerDay || 400);
   setValue('setting-night-allowance', s.nightAllowance || 250);

@@ -7,10 +7,10 @@
 // Global State
 let appData = {
   settings: {
-    businessName: "Piyush tours and travels",
-    phone: "+91 97691 32932",
-    whatsapp: "919769132932",
-    email: "booking@piyushtoursandtravels.com",
+    businessName: "Piyush Tours",
+    phone: "+91 97738 90924",
+    whatsapp: "919773890924",
+    email: "piyushtourz@gmail.com",
     address: "Andheri East, Western Express Highway, Mumbai 400069",
     driverAllowancePerDay: 400,
     nightAllowance: 250,
@@ -45,19 +45,19 @@ let currentBookingState = {
 // Default fallback data (used if backend is temporarily unreachable)
 const DEFAULT_FALLBACK_DATA = {
   settings: {
-    businessName: "Piyush tours and travels",
-    phone: "+91 97691 32932",
-    whatsapp: "919769132932",
+    businessName: "Piyush Tours",
+    phone: "+91 97738 90924",
+    whatsapp: "919773890924",
+    email: "piyushtourz@gmail.com",
     driverAllowancePerDay: 400,
     minKmPerDay: 250,
     currency: "₹"
   },
   cars: [
-    { id: "car-hatchback", name: "Maruti Swift / WagonR", category: "Hatchback", ratePerKm: 11, seating: "4 + 1 Driver", luggage: "2 Bags", minKmPerDay: 250, hourlyPackagePrice: 1800, airportBaseFare: 900, ac: true, image: "images/swift.svg", description: "Budget-friendly economical ride for small families." },
-    { id: "car-sedan", name: "Maruti Dzire / Etios", category: "Sedan", ratePerKm: 13, seating: "4 + 1 Driver", luggage: "3 Bags", minKmPerDay: 250, hourlyPackagePrice: 2200, airportBaseFare: 1100, ac: true, image: "images/dzire.svg", description: "Most popular choice! Comfortable legroom and large boot space." },
-    { id: "car-suv", name: "Maruti Ertiga / Carens", category: "SUV", ratePerKm: 16, seating: "6 + 1 Driver", luggage: "4 Bags", minKmPerDay: 300, hourlyPackagePrice: 2800, airportBaseFare: 1600, ac: true, image: "images/ertiga.svg", description: "Spacious 7-seater for family getaways and extra luggage." },
-    { id: "car-innova", name: "Toyota Innova Crysta", category: "Innova Crysta", ratePerKm: 21, seating: "7 + 1 Driver", luggage: "5 Bags", minKmPerDay: 300, hourlyPackagePrice: 3600, airportBaseFare: 2200, ac: true, image: "images/innova.svg", description: "Ultimate comfort, captain seats, perfect for long highway tours." },
-    { id: "car-traveller", name: "Force Tempo Traveller", category: "Traveller", ratePerKm: 28, seating: "13 / 17 + 1 Driver", luggage: "10+ Bags", minKmPerDay: 300, hourlyPackagePrice: 5200, airportBaseFare: 3500, ac: true, image: "images/traveller.svg", description: "Ideal for large groups, pilgrimage & family functions." }
+    { id: "car-hatchback", name: "Maruti Swift / WagonR", category: "Hatchback", ratePerKm: 11, seating: "4 + 1 Driver", luggage: "2 Bags", minKmPerDay: 250, hourlyPackagePrice: 1800, airportBaseFare: 900, ac: true, image: "images/swift.jpg", description: "Budget-friendly economical ride for small families." },
+    { id: "car-sedan", name: "Maruti Dzire / Etios", category: "Sedan", ratePerKm: 13, seating: "4 + 1 Driver", luggage: "3 Bags", minKmPerDay: 250, hourlyPackagePrice: 2200, airportBaseFare: 1100, ac: true, image: "images/dzire.jpg", description: "Most popular choice! Comfortable legroom and large boot space." },
+    { id: "car-suv", name: "Maruti Ertiga / Carens", category: "SUV", ratePerKm: 16, seating: "6 + 1 Driver", luggage: "4 Bags", minKmPerDay: 300, hourlyPackagePrice: 2800, airportBaseFare: 1600, ac: true, image: "images/ertiga.jpg", description: "Spacious 7-seater for family getaways and extra luggage." },
+    { id: "car-innova", name: "Toyota Innova Crysta", category: "Innova Crysta", ratePerKm: 21, seating: "7 + 1 Driver", luggage: "5 Bags", minKmPerDay: 300, hourlyPackagePrice: 3600, airportBaseFare: 2200, ac: true, image: "images/innova.jpg", description: "Ultimate comfort, captain seats, perfect for long highway tours." }
   ],
   destinations: [
     { id: "dest-pune", name: "Pune", km: 150, duration: "3 hrs", popular: true },
@@ -153,14 +153,14 @@ async function loadData() {
 
 // Update Phone and WhatsApp anchor links across the page
 function updateContactLinks() {
-  const phone = appData.settings.phone || '+91 97691 32932';
-  const whatsapp = appData.settings.whatsapp || '919769132932';
+  const phone = appData.settings.phone || '+91 97738 90924';
+  const whatsapp = appData.settings.whatsapp || '919773890924';
   const cleanPhone = phone.replace(/[^\d+]/g, '');
 
   document.querySelectorAll('.js-phone-text').forEach(el => el.textContent = phone);
   document.querySelectorAll('.js-phone-link').forEach(el => el.href = `tel:${cleanPhone}`);
   document.querySelectorAll('.js-whatsapp-link').forEach(el => {
-    el.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Piyush Tours & Travels, I would like to inquire about car rental from Mumbai.')}`;
+    el.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Piyush Tours, I would like to inquire about car rental from Mumbai.')}`;
   });
 }
 
@@ -585,7 +585,7 @@ async function handleBookingAction(actionType) {
 
   const waText = 
 `*🚕 NEW CAB BOOKING ENQUIRY*
-*Piyush Tours & Travels Mumbai*
+*Piyush Tours Mumbai*
 ----------------------------------------
 👤 *Customer Name:* ${leadPayload.name}
 📱 *Mobile Number:* ${leadPayload.phone}
@@ -602,7 +602,7 @@ ${leadPayload.returnDate ? `🔄 *Return Date:* ${leadPayload.returnDate} (${lea
 ----------------------------------------
 _Please send driver & car details to confirm booking._`;
 
-  const whatsappNumber = appData.settings.whatsapp || '919769132932';
+  const whatsappNumber = appData.settings.whatsapp || '919773890924';
   const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
 
   if (actionType === 'whatsapp') {

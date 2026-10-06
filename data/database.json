@@ -1,10 +1,10 @@
 {
   "settings": {
-    "businessName": "Piyush tours and travels",
+    "businessName": "Piyush Tours",
     "tagline": "Trusted Outstation Cabs & Car Rental in Mumbai",
-    "phone": "+91 97691 32932",
-    "whatsapp": "919769132932",
-    "email": "piyushtoursandtravelsmumbai@gmail.com",
+    "phone": "+91 97738 90924",
+    "whatsapp": "919773890924",
+    "email": "piyushtourz@gmail.com",
     "address": "Shop No. 12, Western Express Highway Metro Station, Andheri East, Mumbai 400069",
     "driverAllowancePerDay": 400,
     "nightAllowance": 250,
@@ -32,7 +32,7 @@
       "airportBaseFare": 900,
       "ac": true,
       "fuelType": "CNG / Petrol",
-      "image": "images/swift.svg",
+      "image": "images/swift.jpg",
       "description": "Economical & compact cab for city rides and budget outstation travel.",
       "active": true
     },
@@ -50,7 +50,7 @@
       "airportBaseFare": 1100,
       "ac": true,
       "fuelType": "Petrol / Diesel",
-      "image": "images/dzire.svg",
+      "image": "images/dzire.jpg",
       "description": "Most popular choice! Comfortable legroom, boot space, and smooth highway ride.",
       "active": true
     },
@@ -68,7 +68,7 @@
       "airportBaseFare": 1600,
       "ac": true,
       "fuelType": "Diesel / CNG",
-      "image": "images/ertiga.svg",
+      "image": "images/ertiga.jpg",
       "description": "Spacious 7-seater for family getaways, Lonavala/Pune weekend trips, and luggage.",
       "active": true
     },
@@ -86,26 +86,8 @@
       "airportBaseFare": 2200,
       "ac": true,
       "fuelType": "Diesel",
-      "image": "images/innova.svg",
+      "image": "images/innova.jpg",
       "description": "Luxury & supreme comfort. Captain seats, chilled AC, perfect for Shirdi, Goa, or business trips.",
-      "active": true
-    },
-    {
-      "id": "car-traveller",
-      "name": "Force Tempo Traveller",
-      "category": "Traveller",
-      "ratePerKm": 28,
-      "seating": "13 / 17 + 1 Driver",
-      "luggage": "10+ Large Bags",
-      "minKmPerDay": 300,
-      "hourlyPackagePrice": 5200,
-      "hourlyPackageHours": 8,
-      "hourlyPackageKm": 80,
-      "airportBaseFare": 3500,
-      "ac": true,
-      "fuelType": "Diesel",
-      "image": "images/traveller.svg",
-      "description": "Ideal for wedding groups, corporate outings, pilgrimage & big family tours.",
       "active": true
     }
   ],
