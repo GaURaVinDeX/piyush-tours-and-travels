@@ -271,5 +271,31 @@
       "notes": "Family pilgrimage trip with parents.",
       "createdAt": "2026-10-01T11:45:00.000Z"
     }
+  ],
+  "drivers": [
+    {
+      "id": "DRV-101",
+      "name": "Ramesh Patil",
+      "phone": "9820111223",
+      "licenseNumber": "MH02-2017-0045123",
+      "vehicleNumber": "MH-02-AB-1234",
+      "carId": "car-sedan",
+      "carName": "Maruti Dzire / Toyota Etios",
+      "status": "Available",
+      "notes": "Mumbai-Pune & Shirdi highway specialist",
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "id": "DRV-102",
+      "name": "Suresh Yadav",
+      "phone": "9819222334",
+      "licenseNumber": "MH01-2015-0089432",
+      "vehicleNumber": "MH-01-CD-5678",
+      "carId": "car-innova",
+      "carName": "Toyota Innova Crysta",
+      "status": "Available",
+      "notes": "Outstation & airport pickup specialist",
+      "createdAt": "2026-10-01T09:30:00.000Z"
+    }
   ]
 }

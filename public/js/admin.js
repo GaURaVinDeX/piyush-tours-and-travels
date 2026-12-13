@@ -10,7 +10,8 @@ let adminData = {
   cars: [],
   destinations: [],
   pickupLocations: [],
-  leads: []
+  leads: [],
+  drivers: []
 };
 
 let currentTab = 'leads';
@@ -172,6 +173,14 @@ function setupDashboardUI() {
       renderLeadsTable();
     });
   }
+
+  // Search input for drivers
+  const driverSearchInput = document.getElementById('driver-search-input');
+  if (driverSearchInput) {
+    driverSearchInput.addEventListener('input', () => {
+      renderDriversManagement();
+    });
+  }
 }
 
 // Update Top Metric Stat Cards
@@ -217,6 +226,7 @@ function renderActiveTab() {
     const titles = {
       'leads': 'Customer Leads & Inquiries',
       'fleet': 'Fleet & Price per KM Management',
+      'drivers': 'Drivers Directory & Assignment',
       'destinations': 'Outstation Destinations & Distances',
       'locations': 'Mumbai Pickup Sub-Locations',
       'settings': 'Business & Pricing Settings'
@@ -226,6 +236,7 @@ function renderActiveTab() {
 
   if (currentTab === 'leads') renderLeadsTable();
   if (currentTab === 'fleet') renderFleetManagement();
+  if (currentTab === 'drivers') renderDriversManagement();
   if (currentTab === 'destinations') renderDestinationsManagement();
   if (currentTab === 'locations') renderLocationsManagement();
   if (currentTab === 'settings') renderSettingsForm();
@@ -266,11 +277,18 @@ function renderLeadsTable() {
   }
 
   tbody.innerHTML = '';
+  const driversList = adminData.drivers || [];
   filtered.forEach(lead => {
     const tr = document.createElement('tr');
 
     const statusClass = (lead.status || 'New').toLowerCase();
     const cleanPhone = (lead.phone || '').replace(/[^\d]/g, '');
+
+    // Build driver assignment options
+    const driverOptions = [
+      `<option value="">-- Unassigned --</option>`,
+      ...driversList.map(d => `<option value="${d.id}" ${lead.assignedDriverId === d.id ? 'selected' : ''}>${d.name} (${d.vehicleNumber || d.phone})</option>`)
+    ].join('');
 
     // Formatted WhatsApp reply message
     const replyMsg = `Hello ${lead.name}, Thank you for inquiring with Piyush Tours for your cab to ${lead.drop}. We have ${lead.carName} available for ${lead.date}. Total estimated fare is ₹${lead.estimatedFare}. Shall we confirm your cab?`;
@@ -283,7 +301,7 @@ function renderLeadsTable() {
         <div style="font-size:0.8rem; color:var(--admin-muted);">${lead.phone}</div>
       </td>
       <td>
-        <div><strong>${lead.pickup}</strong> ${lead.pickupCustom ? `<span style="font-size:0.75rem; color:#b45309;">(${lead.pickupCustom})</span>` : ''}</div>
+        <div><strong>${lead.pickup}</strong> ${lead.pickupPincode ? `<span style="font-size:0.75rem; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:4px; font-weight:700;">PIN: ${lead.pickupPincode}</span>` : ''} ${lead.pickupCustom ? `<span style="font-size:0.75rem; color:#b45309;">(${lead.pickupCustom})</span>` : ''}</div>
         <div style="font-size:0.8rem; color:var(--admin-muted);">➔ ${lead.drop} ${lead.dropCustom ? `(${lead.dropCustom})` : ''}</div>
       </td>
       <td>
@@ -308,6 +326,11 @@ function renderLeadsTable() {
         </select>
       </td>
       <td>
+        <select class="form-control" style="padding:4px 8px; font-size:0.8rem; max-width:165px;" onchange="assignDriverToLead('${lead.id}', this.value)">
+          ${driverOptions}
+        </select>
+      </td>
+      <td>
         <div class="action-buttons">
           <a href="tel:+91${cleanPhone}" class="btn-icon call" title="Call Customer">📞</a>
           <a href="${waReplyUrl}" target="_blank" class="btn-icon whatsapp" title="Chat on WhatsApp">💬</a>
@@ -319,6 +342,32 @@ function renderLeadsTable() {
     tbody.appendChild(tr);
   });
 }
+
+// Assign Driver to Lead
+window.assignDriverToLead = async function(leadId, driverId) {
+  const driver = (adminData.drivers || []).find(d => d.id === driverId);
+  const updates = {
+    assignedDriverId: driver ? driver.id : '',
+    assignedDriverName: driver ? driver.name : ''
+  };
+  try {
+    const res = await fetch(`/api/admin/leads/${leadId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${adminToken}`
+      },
+      body: JSON.stringify(updates)
+    });
+    if (res.ok) {
+      const idx = adminData.leads.findIndex(l => l.id === leadId);
+      if (idx !== -1) Object.assign(adminData.leads[idx], updates);
+      showAdminToast(driver ? `Assigned ${driver.name} to ${leadId}` : `Driver unassigned from ${leadId}`);
+    }
+  } catch (err) {
+    showAdminToast('Failed to assign driver', 'error');
+  }
+};
 
 // Update Lead Status via API
 window.updateLeadStatus = async function(leadId, newStatus) {
@@ -811,4 +860,191 @@ window.showAdminToast = function(msg, type = 'info') {
     toast.style.opacity = '0';
     setTimeout(() => toast.remove(), 300);
   }, 3000);
+};
+
+// ===================================================================
+// TAB: DRIVERS DIRECTORY MANAGEMENT
+// ===================================================================
+function renderDriversManagement() {
+  const tbody = document.getElementById('drivers-table-body');
+  if (!tbody) return;
+
+  const query = (document.getElementById('driver-search-input')?.value || '').toLowerCase();
+  const drivers = (adminData.drivers || []).filter(d => {
+    if (!query) return true;
+    return (
+      (d.name || '').toLowerCase().includes(query) ||
+      (d.phone || '').includes(query) ||
+      (d.licenseNumber || '').toLowerCase().includes(query) ||
+      (d.vehicleNumber || '').toLowerCase().includes(query) ||
+      (d.carName || '').toLowerCase().includes(query)
+    );
+  });
+
+  if (drivers.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center; padding:40px; color:var(--admin-muted);">
+          No drivers found. Click "➕ Add Driver" to add your first driver.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = '';
+  drivers.forEach(driver => {
+    const cleanPhone = (driver.phone || '').replace(/[^\d]/g, '');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${driver.id}</strong></td>
+      <td>
+        <div style="font-weight:700; color:var(--admin-secondary);">${driver.name}</div>
+        <div style="font-size:0.8rem; color:var(--admin-muted);">${driver.phone}</div>
+      </td>
+      <td>${driver.licenseNumber || '<span style="color:#94a3b8;">-</span>'}</td>
+      <td>
+        <div style="font-weight:600;">${driver.vehicleNumber || '-'}</div>
+        <div style="font-size:0.8rem; color:var(--admin-muted);">${driver.carName || 'Any'}</div>
+      </td>
+      <td>
+        <select class="form-control" style="padding:4px 8px; font-size:0.82rem; font-weight:700;" onchange="updateDriverStatus('${driver.id}', this.value)">
+          <option value="Available" ${driver.status === 'Available' ? 'selected' : ''}>🟢 Available</option>
+          <option value="On Trip" ${driver.status === 'On Trip' ? 'selected' : ''}>🟡 On Trip</option>
+          <option value="Off Duty" ${driver.status === 'Off Duty' ? 'selected' : ''}>🔴 Off Duty</option>
+        </select>
+      </td>
+      <td style="max-width:200px; font-size:0.82rem; color:var(--admin-muted);">${driver.notes || '-'}</td>
+      <td>
+        <div class="action-buttons">
+          <a href="tel:+91${cleanPhone}" class="btn-icon call" title="Call Driver">📞</a>
+          <button class="btn-icon" title="Edit Driver" onclick="openDriverModal('${driver.id}')">✏️</button>
+          <button class="btn-icon delete" title="Delete Driver" onclick="deleteDriver('${driver.id}')">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openDriverModal = function(driverId = '') {
+  const modal = document.getElementById('driver-modal');
+  const titleEl = document.getElementById('driver-modal-title');
+  const editIdEl = document.getElementById('driver-edit-id');
+  const carSelect = document.getElementById('driver-car-id');
+
+  if (carSelect) {
+    carSelect.innerHTML = '<option value="">-- Any / Unassigned --</option>';
+    (adminData.cars || []).forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      carSelect.appendChild(opt);
+    });
+  }
+
+  const existing = driverId ? (adminData.drivers || []).find(d => d.id === driverId) : null;
+  if (editIdEl) editIdEl.value = existing ? existing.id : '';
+  if (titleEl) titleEl.textContent = existing ? `Edit Driver (${existing.id})` : 'Add New Driver';
+
+  document.getElementById('driver-name').value = existing ? existing.name : '';
+  document.getElementById('driver-phone').value = existing ? existing.phone : '';
+  document.getElementById('driver-license').value = existing ? (existing.licenseNumber || '') : '';
+  document.getElementById('driver-vehicle-number').value = existing ? (existing.vehicleNumber || '') : '';
+  if (carSelect) carSelect.value = existing ? (existing.carId || '') : '';
+  document.getElementById('driver-status').value = existing ? (existing.status || 'Available') : 'Available';
+  document.getElementById('driver-notes').value = existing ? (existing.notes || '') : '';
+
+  if (modal) modal.classList.add('active');
+};
+
+window.handleDriverSubmit = async function(e) {
+  if (e) e.preventDefault();
+  const editId = document.getElementById('driver-edit-id')?.value.trim();
+  const carId = document.getElementById('driver-car-id')?.value || '';
+  const selectedCar = (adminData.cars || []).find(c => c.id === carId);
+
+  const payload = {
+    name: document.getElementById('driver-name')?.value.trim(),
+    phone: document.getElementById('driver-phone')?.value.trim(),
+    licenseNumber: document.getElementById('driver-license')?.value.trim(),
+    vehicleNumber: document.getElementById('driver-vehicle-number')?.value.trim(),
+    carId,
+    carName: selectedCar ? selectedCar.name : '',
+    status: document.getElementById('driver-status')?.value || 'Available',
+    notes: document.getElementById('driver-notes')?.value.trim()
+  };
+
+  if (!payload.name || !payload.phone) {
+    alert('Driver name and phone number are required.');
+    return;
+  }
+
+  try {
+    const url = editId ? `/api/admin/drivers/${editId}` : '/api/admin/drivers';
+    const method = editId ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${adminToken}`
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      if (!Array.isArray(adminData.drivers)) adminData.drivers = [];
+      if (editId) {
+        const idx = adminData.drivers.findIndex(d => d.id === editId);
+        if (idx !== -1) adminData.drivers[idx] = data.driver;
+        showAdminToast('Driver updated successfully!');
+      } else {
+        adminData.drivers.unshift(data.driver);
+        showAdminToast('Driver added successfully!');
+      }
+      closeAdminModal('driver-modal');
+      renderDriversManagement();
+    } else {
+      showAdminToast(data.error || 'Failed to save driver', 'error');
+    }
+  } catch (err) {
+    showAdminToast('Failed to save driver on server', 'error');
+  }
+};
+
+window.updateDriverStatus = async function(driverId, newStatus) {
+  try {
+    const res = await fetch(`/api/admin/drivers/${driverId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${adminToken}`
+      },
+      body: JSON.stringify({ status: newStatus })
+    });
+    if (res.ok) {
+      const idx = (adminData.drivers || []).findIndex(d => d.id === driverId);
+      if (idx !== -1) adminData.drivers[idx].status = newStatus;
+      showAdminToast(`Driver status updated to ${newStatus}`);
+    }
+  } catch (err) {
+    showAdminToast('Failed to update driver status', 'error');
+  }
+};
+
+window.deleteDriver = async function(driverId) {
+  if (!confirm(`Are you sure you want to remove driver ${driverId}?`)) return;
+  try {
+    const res = await fetch(`/api/admin/drivers/${driverId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    if (res.ok) {
+      adminData.drivers = (adminData.drivers || []).filter(d => d.id !== driverId);
+      renderDriversManagement();
+      showAdminToast('Driver removed');
+    }
+  } catch (err) {
+    showAdminToast('Failed to delete driver', 'error');
+  }
 };

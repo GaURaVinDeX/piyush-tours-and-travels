@@ -58,8 +58,10 @@ body {
 }
 
 .login-logo {
-  height: 56px;
-  margin: 0 auto 20px;
+  height: 96px;
+  width: auto;
+  object-fit: contain;
+  margin: 0 auto 16px;
 }
 
 .login-title {

@@ -87,6 +87,36 @@ const DEFAULT_FALLBACK_DATA = {
   ]
 };
 
+// Mumbai & MMR Pin Code -> Area Auto-Match Lookup
+const MUMBAI_PINCODE_RULES = [
+  { keyword: 'Airport (Terminal 2', pins: ['400099'] },
+  { keyword: 'Airport (Terminal 1', pins: ['400057'] },
+  { keyword: 'Andheri', pins: ['400047', '400053', '400058', '400059', '400060', '400061', '400069', '400072', '400093', '400102'] },
+  { keyword: 'Bandra', pins: ['400049', '400050', '400051', '400052', '400054', '400055', '400056', '400098'] },
+  { keyword: 'Borivali', pins: ['400066', '400067', '400068', '400091', '400092', '400101', '400103'] },
+  { keyword: 'Dadar', pins: ['400012', '400013', '400014', '400016', '400018', '400025', '400028', '400030', '400031'] },
+  { keyword: 'Thane', pins: ['400080', '400081', '400082', '400601', '400602', '400603', '400604', '400605', '400606', '400607', '400608', '400610', '400612', '400614', '400615'] },
+  { keyword: 'Navi Mumbai', pins: ['400701', '400702', '400703', '400704', '400705', '400706', '400707', '400708', '400709', '400710', '410206', '410208', '410210', '410218'] },
+  { keyword: 'Colaba', pins: ['400001', '400002', '400003', '400004', '400005', '400006', '400007', '400008', '400009', '400010', '400011', '400015', '400017', '400019', '400020', '400021', '400023', '400026', '400027', '400029', '400032', '400033', '400034', '400035', '400036', '400038', '400039'] },
+  { keyword: 'Goregaon', pins: ['400062', '400063', '400064', '400065', '400095', '400097', '400104'] },
+  { keyword: 'Powai', pins: ['400042', '400043', '400076', '400077', '400078', '400079', '400083', '400084', '400086', '400087', '400094'] },
+  { keyword: 'Chembur', pins: ['400022', '400024', '400037', '400070', '400071', '400074', '400075', '400085', '400088', '400089'] },
+  { keyword: 'Kalyan', pins: ['421201', '421202', '421203', '421204', '421301', '421302', '421306'] },
+  { keyword: 'Mira Road', pins: ['401101', '401104', '401105', '401106', '401107'] }
+];
+
+function matchMumbaiAreaByPincode(pin) {
+  for (const rule of MUMBAI_PINCODE_RULES) {
+    if (rule.pins.includes(pin)) {
+      const matched = (appData.pickupLocations || []).find(loc =>
+        loc.toLowerCase().includes(rule.keyword.toLowerCase())
+      );
+      if (matched) return matched;
+    }
+  }
+  return null;
+}
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', async () => {
   setupDates();
@@ -197,6 +227,37 @@ function initFormControls() {
       recalculateFare();
     });
   });
+
+  // Pickup Pin Code auto-match
+  const pincodeInput = document.getElementById('calc-pickup-pincode');
+  const pincodeHint = document.getElementById('pincode-match-hint');
+  if (pincodeInput) {
+    pincodeInput.addEventListener('input', (e) => {
+      const cleanPin = e.target.value.replace(/\D/g, '').slice(0, 6);
+      if (e.target.value !== cleanPin) e.target.value = cleanPin;
+      currentBookingState.pickupPincode = cleanPin;
+
+      if (cleanPin.length < 6) {
+        if (pincodeHint) pincodeHint.style.display = 'none';
+        return;
+      }
+
+      const matchedArea = matchMumbaiAreaByPincode(cleanPin);
+      if (matchedArea && pickupEl) {
+        pickupEl.value = matchedArea;
+        pickupEl.dispatchEvent(new Event('change'));
+        if (pincodeHint) {
+          pincodeHint.textContent = `✓ Auto-matched: ${matchedArea}`;
+          pincodeHint.style.color = '#059669';
+          pincodeHint.style.display = 'block';
+        }
+      } else if (pincodeHint) {
+        pincodeHint.textContent = 'Pin code not in preset list — please select your area below';
+        pincodeHint.style.color = '#d97706';
+        pincodeHint.style.display = 'block';
+      }
+    });
+  }
 
   // Pickup change
   const pickupEl = document.getElementById('calc-pickup-location');
@@ -544,6 +605,7 @@ async function handleBookingAction(actionType) {
     name: name,
     phone: cleanPhone,
     pickup: pickupLocation,
+    pickupPincode: currentBookingState.pickupPincode || '',
     pickupCustom: pickupCustom,
     drop: dropLocation,
     dropCustom: dropCustom,
@@ -580,7 +642,8 @@ async function handleBookingAction(actionType) {
 
   // 2. Format WhatsApp Message
   const tripTypeFormatted = currentBookingState.tripType.toUpperCase().replace('-', ' ');
-  const pickupFormatted = pickupCustom ? `${pickupLocation} (${pickupCustom})` : pickupLocation;
+  const pinLabel = leadPayload.pickupPincode ? ` [PIN: ${leadPayload.pickupPincode}]` : '';
+  const pickupFormatted = (pickupCustom ? `${pickupLocation} (${pickupCustom})` : pickupLocation) + pinLabel;
   const dropFormatted = dropCustom ? `${dropLocation} (${dropCustom})` : dropLocation;
 
   const waText = 
@@ -594,11 +657,17 @@ async function handleBookingAction(actionType) {
 🛣️ *Trip Type:* ${tripTypeFormatted}
 🚗 *Vehicle:* ${selectedCar.name} (${selectedCar.category})
 📅 *Pickup Date:* ${leadPayload.date} at ${leadPayload.time}
-${leadPayload.returnDate ? `🔄 *Return Date:* ${leadPayload.returnDate} (${leadPayload.days} Days)\n` : ''}💰 *Estimated Fare:* ₹${leadPayload.estimatedFare.toLocaleString('en-IN')}
+${leadPayload.returnDate ? `🔄 *Return Date:* ${leadPayload.returnDate} (${leadPayload.days} Days)\n` : ''}----------------------------------------
+*Fare Breakup:*
+• Base Fare (${leadPayload.km} km): ₹${currentBookingState.baseFare.toLocaleString('en-IN')}
+• Driver Allowance: ₹${leadPayload.driverAllowance.toLocaleString('en-IN')}
+💰 *Estimated Total:* ₹${leadPayload.estimatedFare.toLocaleString('en-IN')}
 ----------------------------------------
-• Driver Allowance: ₹${leadPayload.driverAllowance} included
-• Toll & Parking: Extra as per actual receipts
-• AC Status: ${leadPayload.ac ? 'AC Included' : 'Non-AC'}
+*Additional Charges & Terms:*
+• Fuel: Included in per-km fare | AC: ${leadPayload.ac ? 'Included' : 'Non-AC'}
+• Toll, Parking & State Permits: Extra at actuals
+• Outstation Round-Trip Min: 300 km/calendar day
+• Cancellation: Subject to Piyush Tours Terms & Cancellation Policy
 ----------------------------------------
 _Please send driver & car details to confirm booking._`;
 

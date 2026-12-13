@@ -6,7 +6,7 @@
   <title>Piyush Tours | Car Rental &amp; Outstation Cabs in Mumbai</title>
   <meta name="description" content="Piyush Tours - Best car rental service in Mumbai. Instant price calculator, transparent per km rates, outstation cabs to Pune, Lonavala, Shirdi, Nashik, and Mumbai airport transfers.">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
   <header class="site-header">
     <div class="container nav-container">
       <a href="/" class="brand-logo">
-        <img src="images/logo.svg" alt="Piyush Tours Logo" />
+        <img src="images/logo.jpg" alt="Piyush Tours Logo" />
       </a>
 
       <ul class="nav-links">
@@ -149,12 +149,17 @@
               <!-- Pickup & Drop Locations -->
               <div class="form-row">
                 
-                <!-- Fixed Mumbai Pickup Location with Sub-locations -->
+                <!-- Fixed Mumbai Pickup Location with Sub-locations & Pin Code Auto-Match -->
                 <div class="form-group">
                   <label class="form-label" id="pickup-field-label">
                     <span>Pickup Location</span>
                     <span class="mumbai-fixed-badge">MUMBAI</span>
                   </label>
+                  <div class="input-with-icon" style="margin-bottom: 8px;">
+                    <span class="input-icon">📮</span>
+                    <input type="text" id="calc-pickup-pincode" class="form-control" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit Pin Code (e.g. 400069) to auto-match area" />
+                  </div>
+                  <small id="pincode-match-hint" style="display: none; font-size: 0.75rem; font-weight: 600; margin: -2px 0 8px;"></small>
                   <div class="input-with-icon">
                     <span class="input-icon">📍</span>
                     <select id="calc-pickup-location" class="form-control form-select">
@@ -304,6 +309,12 @@
                 <button type="button" class="btn btn-secondary btn-book-direct" id="btn-book-direct">
                   <span>📋</span> Submit Booking Request
                 </button>
+              </div>
+
+              <!-- Short Fare-Policy Summary -->
+              <div style="margin-top: 14px; padding: 10px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 0.78rem; color: #78350f; line-height: 1.55;">
+                <strong>Fare Policy:</strong> Min <strong>300 km/day</strong> (outstation round-trip) &bull; One-way charged per applicable fare &amp; min distance &bull; Driver allowance <strong>₹400/day</strong> &bull; Toll, parking &amp; state taxes extra at actuals.
+                <a href="/terms" style="color: #b45309; font-weight: 700; text-decoration: underline; margin-left: 4px;">Terms &amp; Cancellation Policy &rarr;</a>
               </div>
 
             </form>
@@ -522,7 +533,12 @@
 
           <div class="footer-terms-box">
             <strong>Important Rental Terms:</strong><br>
-            Toll charges, state entry taxes, and parking fees are extra at actuals. 1 day means calendar day (6:00 AM to 11:59 PM). Driver allowance is ₹400/day.
+            Outstation round-trip minimum billing is 300 km/day. One-way fares apply as quoted. Toll charges, state entry taxes, and parking fees are extra at actuals. 1 calendar day is 6:00 AM to 11:59 PM. Driver allowance is ₹400/day.
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem;">
+              <a href="/terms#terms" style="color: #fbbf24; text-decoration: underline;">Terms &amp; Conditions</a>
+              <a href="/terms#cancellation" style="color: #fbbf24; text-decoration: underline;">Cancellation &amp; Refund Policy</a>
+              <a href="/terms#privacy" style="color: #fbbf24; text-decoration: underline;">Privacy Policy</a>
+            </div>
           </div>
         </div>
 

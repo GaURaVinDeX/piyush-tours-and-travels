@@ -40,6 +40,8 @@ const server = http.createServer(async (req, res) => {
     filePath = path.join(PUBLIC_DIR, 'index.html');
   } else if (pathname === '/admin' || pathname === '/admin.html') {
     filePath = path.join(PUBLIC_DIR, 'admin.html');
+  } else if (pathname === '/terms' || pathname === '/terms.html') {
+    filePath = path.join(PUBLIC_DIR, 'terms.html');
   } else {
     // Sanitize path to prevent directory traversal
     const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');

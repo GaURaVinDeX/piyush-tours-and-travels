@@ -151,8 +151,10 @@ button, input, select, textarea {
 }
 
 .brand-logo img {
-  height: 48px;
+  height: 58px;
   width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .nav-links {

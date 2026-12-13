@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | Piyush Tours</title>
   <link rel="stylesheet" href="css/admin.css">
-  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
 </head>
 <body>
 
   <!-- 1. Admin Login View (Shown if not logged in) -->
   <div class="admin-login-wrapper" id="login-wrapper">
     <div class="login-card">
-      <img src="images/logo.svg" alt="Piyush Tours" class="login-logo" />
+      <img src="images/logo.jpg" alt="Piyush Tours" class="login-logo" />
       <h2 class="login-title">Owner Admin Login</h2>
       <p class="login-subtitle">Manage Price per KM, Destinations, Fleet &amp; Customer Leads</p>
 
@@ -47,7 +47,7 @@
       <div class="sidebar-brand">
         <img src="images/logo-icon.svg" alt="Piyush Travels Emblem" class="sidebar-logo-img" />
         <div class="sidebar-brand-text">
-          <h2>Piyush Travels</h2>
+          <h2>Piyush Tours</h2>
           <span>Admin Portal</span>
         </div>
       </div>
@@ -62,6 +62,11 @@
         <li class="nav-item">
           <a href="#fleet" class="nav-link" data-tab="fleet">
             <span>🚗</span> Fleet &amp; Per KM Rates
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#drivers" class="nav-link" data-tab="drivers">
+            <span>🧑‍✈️</span> Drivers
           </a>
         </li>
         <li class="nav-item">
@@ -192,6 +197,7 @@
                       <th>Date &amp; Time</th>
                       <th>Est. Fare</th>
                       <th>Status</th>
+                      <th>Assigned Driver</th>
                       <th>Quick Actions</th>
                     </tr>
                   </thead>
@@ -311,6 +317,50 @@
 
               <div id="locations-list-body" style="max-width:650px;">
                 <!-- Populated dynamically via admin.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB: DRIVERS MANAGEMENT -->
+        <!-- ============================================================== -->
+        <div class="admin-tab-section" id="tab-content-drivers" style="display:none;">
+          <div class="admin-card">
+            <div class="card-header">
+              <h3 class="card-title">Drivers Directory &amp; Assignment</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary btn-sm" onclick="openDriverModal()" style="background:#d97706; color:#fff; border:none; padding:7px 14px; border-radius:6px; cursor:pointer; font-weight:700;">
+                  ➕ Add Driver
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="filter-bar">
+                <div class="search-input-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="driver-search-input" placeholder="Search driver by name, phone, license, or vehicle number..." />
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Driver ID</th>
+                      <th>Name &amp; Phone</th>
+                      <th>License No.</th>
+                      <th>Vehicle &amp; Car</th>
+                      <th>Status</th>
+                      <th>Notes</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="drivers-table-body">
+                    <!-- Populated dynamically via admin.js -->
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -494,6 +544,66 @@
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminModal('add-destination-modal')">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm" style="background:#d97706; color:#fff; border:none; padding:10px 20px; border-radius:6px; font-weight:800; cursor:pointer;">Save Destination</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Driver -->
+  <div class="admin-modal-overlay" id="driver-modal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="driver-modal-title">Add New Driver</h3>
+        <button class="modal-close-btn" onclick="closeAdminModal('driver-modal')">✕</button>
+      </div>
+      <form onsubmit="handleDriverSubmit(event)">
+        <input type="hidden" id="driver-edit-id" value="" />
+        <div class="settings-grid">
+          <div class="settings-group">
+            <label>Driver Full Name</label>
+            <input type="text" id="driver-name" placeholder="e.g. Ramesh Patil" required />
+          </div>
+
+          <div class="settings-group">
+            <label>Phone Number</label>
+            <input type="text" id="driver-phone" placeholder="e.g. 9820111223" required />
+          </div>
+
+          <div class="settings-group">
+            <label>Driving License Number</label>
+            <input type="text" id="driver-license" placeholder="e.g. MH02-2017-0045123" />
+          </div>
+
+          <div class="settings-group">
+            <label>Vehicle Registration No.</label>
+            <input type="text" id="driver-vehicle-number" placeholder="e.g. MH-02-AB-1234" />
+          </div>
+
+          <div class="settings-group">
+            <label>Assigned Car Type</label>
+            <select id="driver-car-id" class="form-control">
+              <option value="">-- Any / Unassigned --</option>
+            </select>
+          </div>
+
+          <div class="settings-group">
+            <label>Availability Status</label>
+            <select id="driver-status" class="form-control">
+              <option value="Available">🟢 Available</option>
+              <option value="On Trip">🟡 On Trip</option>
+              <option value="Off Duty">🔴 Off Duty</option>
+            </select>
+          </div>
+
+          <div class="settings-group full">
+            <label>Notes (Routes / Experience)</label>
+            <input type="text" id="driver-notes" placeholder="e.g. Mumbai-Pune &amp; Shirdi specialist" />
+          </div>
+        </div>
+
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminModal('driver-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" style="background:#d97706; color:#fff; border:none; padding:10px 20px; border-radius:6px; font-weight:800; cursor:pointer;">Save Driver</button>
         </div>
       </form>
     </div>
